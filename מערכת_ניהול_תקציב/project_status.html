@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מערכת ניהול פרויקטים</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Rubik', sans-serif;
+            background: #0f172a;
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            padding: 25px 40px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+        
+        .btn-secondary {
+            background: #334155;
+            color: #e2e8f0;
+        }
+        
+        .btn-secondary:hover {
+            background: #475569;
+        }
+        
+        /* Main Container */
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+        
+        /* Upload Section */
+        .upload-section {
+            background: #1e293b;
+            border: 2px dashed #475569;
+            border-radius: 16px;
+            padding: 60px 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-section:hover {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        .upload-section.has-file {
+            border-color: #22c55e;
+            border-style: solid;
+            background: rgba(34, 197, 94, 0.05);
+        }
+        
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .upload-section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .upload-section p {
+            color: #94a3b8;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .file-info {
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: rgba(34, 197, 94, 0.1);
+            border-radius: 8px;
+            color: #22c55e;
+            display: inline-block;
+        }
+        
+        /* Projects List */
+        .projects-section {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .projects-section.active {
+            display: block;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .project-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #334155;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .project-card:hover {
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .project-id {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #3b82f6;
+            margin-bottom: 8px;
+        }
+        
+        .project-name {
+            font-size: 1rem;
+            color: #e2e8f0;
+            margin-bottom: 15px;
+        }
+        
+        .project-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .stat-item {
+            background: #0f172a;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        
+        .project-link {
+            display: block;
+            margin-top: 15px;
+            padding: 10px;
+            background: #3b82f6;
+            color: white;
+            text-align: center;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background 0.2s;
+        }
+        
+        .project-link:hover {
+            background: #2563eb;
+        }
+        
+        /* Project Detail View */
+        .project-detail {
+            display: none;
+        }
+        
+        .project-detail.active {
+            display: block;
+        }
+        
+        .back-btn {
+            margin-bottom: 20px;
+        }
+        
+        .detail-header {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #334155;
+        }
+        
+        .detail-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .detail-subtitle {
+            color: #94a3b8;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 25px;
+            background: #1e293b;
+            padding: 8px;
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            color: #94a3b8;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tab:hover {
+            color: #e2e8f0;
+            background: #334155;
+        }
+        
+        .tab.active {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        /* Cards */
+        .card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 24px;
+            border: 1px solid #334155;
+            margin-bottom: 20px;
+        }
+        
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: #1e293b;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #334155;
+            text-align: center;
+        }
+        
+        .stat-card .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .stat-card .stat-label {
+            color: #94a3b8;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+        
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 14px 16px;
+            text-align: right;
+            border-bottom: 1px solid #334155;
+        }
+        
+        th {
+            background: #0f172a;
+            font-weight: 600;
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+        
+        tbody tr:hover {
+            background: rgba(59, 130, 246, 0.05);
+        }
+        
+        /* Charts */
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+        
+        /* Alerts */
+        .alert-item {
+            background: #0f172a;
+            padding: 16px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-right: 4px solid;
+        }
+        
+        .alert-item.high { border-color: #ef4444; }
+        .alert-item.medium { border-color: #f59e0b; }
+        .alert-item.low { border-color: #3b82f6; }
+        
+        .alert-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .alert-message {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #94a3b8;
+        }
+        
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                justify-content: center;
+            }
+        }
+        
+        /* Print */
+        @media print {
+            .header, .upload-section, .tabs, .btn {
+                display: none !important;
+            }
+            
+            body {
+                background: white;
+                color: black;
+            }
+            
+            .card, .stat-card {
+                border: 1px solid #ddd;
+                background: #f9f9f9;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon">📊</span>
+            <h1>מערכת ניהול פרויקטים</h1>
+        </div>
+        <div class="header-actions" id="headerActions" style="display: none;">
+            <button class="btn btn-secondary" onclick="loadNewFile()">📁 טען קובץ חדש</button>
+            <button class="btn btn-secondary" onclick="exportData()">📥 ייצוא</button>
+        </div>
+    </header>
+    
+    <div class="main-container">
+        <!-- Upload Section -->
+        <div id="uploadView">
+            <div class="upload-section" id="uploadSection" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-icon">📁</div>
+                <h2>העלה קובץ אקסל</h2>
+                <p>לחץ כאן או גרור קובץ להעלאה</p>
+                <input type="file" id="fileInput" class="file-input" accept=".xlsx,.xls">
+                <div id="fileInfo" class="file-info" style="display: none;"></div>
+            </div>
+        </div>
+        
+        <!-- Projects List View -->
+        <div class="projects-section" id="projectsView">
+            <div class="section-header">
+                <h2 class="section-title">📋 רשימת פרויקטים</h2>
+            </div>
+            <div class="projects-grid" id="projectsGrid"></div>
+        </div>
+        
+        <!-- Project Detail View -->
+        <div class="project-detail" id="projectDetailView">
+            <button class="btn btn-secondary back-btn" onclick="showProjectsList()">
+                → חזרה לרשימת פרויקטים
+            </button>
+            
+            <div class="detail-header">
+                <h2 class="detail-title" id="detailTitle"></h2>
+                <p class="detail-subtitle" id="detailSubtitle"></p>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('overview', this)">📊 סקירה כללית</button>
+                <button class="tab" onclick="showTab('reports', this)">📈 דוחות</button>
+                <button class="tab" onclick="showTab('analysis', this)">🔍 ניתוח נתונים</button>
+                <button class="tab" onclick="showTab('forecast', this)">🔮 תחזית</button>
+                <button class="tab" onclick="showTab('alerts', this)">⚠️ התראות</button>
+            </div>
+            
+            <!-- Tab: Overview -->
+            <div class="tab-content active" id="tab-overview">
+                <div class="stats-grid" id="overviewStats"></div>
+                <div class="card">
+                    <h3 class="card-title">📋 נתוני הפרויקט</h3>
+                    <div id="overviewTable"></div>
+                </div>
+            </div>
+            
+            <!-- Tab: Reports -->
+            <div class="tab-content" id="tab-reports">
+                <div class="charts-grid">
+                    <div class="card">
+                        <h3 class="card-title">📊 התפלגות לפי קטגוריה</h3>
+                        <div class="chart-container">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <h3 class="card-title">📈 השוואת נתונים</h3>
+                        <div class="chart-container">
+                            <canvas id="comparisonChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab: Analysis -->
+            <div class="tab-content" id="tab-analysis">
+                <div class="card">
+                    <h3 class="card-title">🔍 ניתוח נתונים</h3>
+                    <div id="analysisContent"></div>
+                </div>
+            </div>
+            
+            <!-- Tab: Forecast -->
+            <div class="tab-content" id="tab-forecast">
+                <div class="card">
+                    <h3 class="card-title">🔮 תחזית</h3>
+                    <div class="chart-container" style="height: 350px;">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Tab: Alerts -->
+            <div class="tab-content" id="tab-alerts">
+                <div class="card">
+                    <h3 class="card-title">⚠️ התראות</h3>
+                    <div id="alertsContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data Store
+        let allData = [];
+        let projects = [];
+        let columns = [];
+        let currentProject = null;
+        let charts = {};
+        
+        // File Input
+        const fileInput = document.getElementById('fileInput');
+        const uploadSection = document.getElementById('uploadSection');
+        
+        fileInput.addEventListener('change', e => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+        
+        // Drag & Drop
+        uploadSection.addEventListener('dragover', e => {
+            e.preventDefault();
+            uploadSection.style.borderColor = '#3b82f6';
+        });
+        
+        uploadSection.addEventListener('dragleave', e => {
+            e.preventDefault();
+            uploadSection.style.borderColor = '#475569';
+        });
+        
+        uploadSection.addEventListener('drop', e => {
+            e.preventDefault();
+            uploadSection.style.borderColor = '#475569';
+            const file = e.dataTransfer.files[0];
+            if (file && file.name.match(/\.(xlsx|xls)$/i)) {
+                handleFile(file);
+            } else {
+                alert('נא להעלות קובץ אקסל בלבד');
+            }
+        });
+        
+        // Handle File
+        function handleFile(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+                    
+                    if (jsonData.length === 0) {
+                        alert('הקובץ ריק');
+                        return;
+                    }
+                    
+                    // Store data
+                    columns = Object.keys(jsonData[0]);
+                    allData = jsonData.map(row => {
+                        const cleaned = {};
+                        for (const key of columns) {
+                            let val = row[key];
+                            if (typeof val === 'string') {
+                                const num = parseFloat(val.replace(/[^\d.-]/g, ''));
+                                cleaned[key] = !isNaN(num) && val.match(/[\d]/) ? num : val;
+                            } else {
+                                cleaned[key] = val;
+                            }
+                        }
+                        return cleaned;
+                    });
+                    
+                    // Find project column (first text column)
+                    const projectCol = columns.find(col => 
+                        allData.some(row => typeof row[col] === 'string' && row[col].length > 0)
+                    ) || columns[0];
+                    
+                    // Group by project
+                    const projectMap = {};
+                    allData.forEach(row => {
+                        const pid = row[projectCol] || 'לא מוגדר';
+                        if (!projectMap[pid]) {
+                            projectMap[pid] = {
+                                id: pid,
+                                rows: []
+                            };
+                        }
+                        projectMap[pid].rows.push(row);
+                    });
+                    
+                    projects = Object.values(projectMap);
+                    
+                    // Show file info
+                    document.getElementById('fileInfo').innerHTML = `✅ ${file.name}`;
+                    document.getElementById('fileInfo').style.display = 'inline-block';
+                    uploadSection.classList.add('has-file');
+                    
+                    // Show projects
+                    showProjectsList();
+                    
+                } catch (error) {
+                    console.error(error);
+                    alert('שגיאה בקריאת הקובץ: ' + error.message);
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+        }
+        
+        // Show Projects List
+        function showProjectsList() {
+            document.getElementById('uploadView').style.display = 'none';
+            document.getElementById('projectsView').classList.add('active');
+            document.getElementById('projectDetailView').classList.remove('active');
+            document.getElementById('headerActions').style.display = 'flex';
+            
+            renderProjectsGrid();
+        }
+        
+        // Render Projects Grid
+        function renderProjectsGrid() {
+            const grid = document.getElementById('projectsGrid');
+            
+            grid.innerHTML = projects.map((proj, idx) => {
+                // Calculate stats from numeric columns
+                const numericCols = columns.filter(col => 
+                    proj.rows.some(row => typeof row[col] === 'number')
+                );
+                
+                const stats = numericCols.slice(0, 4).map(col => {
+                    const total = proj.rows.reduce((sum, row) => sum + (parseFloat(row[col]) || 0), 0);
+                    return { label: col.replace(/_/g, ' '), value: total };
+                });
+                
+                return `
+                    <div class="project-card" onclick="showProjectDetail(${idx})">
+                        <div class="project-id">${proj.id}</div>
+                        <div class="project-name">${proj.rows.length} רשומות</div>
+                        <div class="project-stats">
+                            ${stats.map(s => `
+                                <div class="stat-item">
+                                    <div class="stat-value">${formatNum(s.value)}</div>
+                                    <div class="stat-label">${s.label}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="project-link">צפה בפרטים →</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // Show Project Detail
+        function showProjectDetail(idx) {
+            currentProject = projects[idx];
+            
+            document.getElementById('projectsView').classList.remove('active');
+            document.getElementById('projectDetailView').classList.add('active');
+            
+            document.getElementById('detailTitle').textContent = currentProject.id;
+            document.getElementById('detailSubtitle').textContent = `${currentProject.rows.length} רשומות`;
+            
+            // Reset to first tab
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.querySelector('.tab').classList.add('active');
+            document.getElementById('tab-overview').classList.add('active');
+            
+            renderOverview();
+            renderReports();
+            renderAnalysis();
+            renderForecast();
+            renderAlerts();
+        }
+        
+        // Show Tab
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            btn.classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+        
+        // Render Overview
+        function renderOverview() {
+            const numericCols = columns.filter(col => 
+                currentProject.rows.some(row => typeof row[col] === 'number')
+            );
+            
+            // Stats
+            const statsHtml = numericCols.map((col, i) => {
+                const total = currentProject.rows.reduce((sum, row) => sum + (parseFloat(row[col]) || 0), 0);
+                const icons = ['📊', '⏱️', '💰', '🔧', '📦', '💵'];
+                return `
+                    <div class="stat-card">
+                        <div class="stat-icon">${icons[i % icons.length]}</div>
+                        <div class="stat-value">${formatNum(total)}</div>
+                        <div class="stat-label">${col.replace(/_/g, ' ')}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('overviewStats').innerHTML = statsHtml;
+            
+            // Table
+            let tableHtml = '<table><thead><tr>';
+            columns.forEach(col => {
+                tableHtml += `<th>${col.replace(/_/g, ' ')}</th>`;
+            });
+            tableHtml += '</tr></thead><tbody>';
+            
+            currentProject.rows.forEach(row => {
+                tableHtml += '<tr>';
+                columns.forEach(col => {
+                    const val = typeof row[col] === 'number' ? formatNum(row[col]) : row[col];
+                    tableHtml += `<td>${val}</td>`;
+                });
+                tableHtml += '</tr>';
+            });
+            
+            tableHtml += '</tbody></table>';
+            document.getElementById('overviewTable').innerHTML = tableHtml;
+        }
+        
+        // Render Reports
+        function renderReports() {
+            if (charts.category) charts.category.destroy();
+            if (charts.comparison) charts.comparison.destroy();
+            
+            const numericCols = columns.filter(col => 
+                currentProject.rows.some(row => typeof row[col] === 'number')
+            );
+            
+            if (numericCols.length === 0) return;
+            
+            // Category Chart
+            const totals = numericCols.map(col => 
+                currentProject.rows.reduce((sum, row) => sum + (parseFloat(row[col]) || 0), 0)
+            );
+            
+            charts.category = new Chart(document.getElementById('categoryChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: numericCols.map(c => c.replace(/_/g, ' ')),
+                    datasets: [{
+                        data: totals,
+                        backgroundColor: ['#3b82f6', '#22c55e', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { color: '#e2e8f0' } } }
+                }
+            });
+            
+            // Comparison Chart
+            charts.comparison = new Chart(document.getElementById('comparisonChart'), {
+                type: 'bar',
+                data: {
+                    labels: numericCols.map(c => c.replace(/_/g, ' ')),
+                    datasets: [{
+                        label: 'סה"כ',
+                        data: totals,
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                    }
+                }
+            });
+        }
+        
+        // Render Analysis
+        function renderAnalysis() {
+            const numericCols = columns.filter(col => 
+                currentProject.rows.some(row => typeof row[col] === 'number')
+            );
+            
+            let html = '<table><thead><tr><th>קטגוריה</th><th>סה"כ</th><th>ממוצע</th><th>מינימום</th><th>מקסימום</th></tr></thead><tbody>';
+            
+            numericCols.forEach(col => {
+                const values = currentProject.rows.map(r => parseFloat(r[col]) || 0);
+                const sum = values.reduce((a, b) => a + b, 0);
+                const avg = sum / values.length;
+                const min = Math.min(...values);
+                const max = Math.max(...values);
+                
+                html += `<tr>
+                    <td><strong>${col.replace(/_/g, ' ')}</strong></td>
+                    <td>${formatNum(sum)}</td>
+                    <td>${formatNum(avg)}</td>
+                    <td>${formatNum(min)}</td>
+                    <td>${formatNum(max)}</td>
+                </tr>`;
+            });
+            
+            html += '</tbody></table>';
+            document.getElementById('analysisContent').innerHTML = html;
+        }
+        
+        // Render Forecast
+        function renderForecast() {
+            if (charts.forecast) charts.forecast.destroy();
+            
+            const numericCols = columns.filter(col => 
+                currentProject.rows.some(row => typeof row[col] === 'number')
+            );
+            
+            if (numericCols.length === 0) return;
+            
+            const mainCol = numericCols[numericCols.length - 1]; // Last numeric column as main
+            const values = currentProject.rows.map(r => parseFloat(r[mainCol]) || 0);
+            
+            // Simple forecast - linear trend
+            const labels = values.map((_, i) => `נקודה ${i + 1}`);
+            const forecastLabels = [...labels, 'תחזית 1', 'תחזית 2', 'תחזית 3'];
+            
+            const avg = values.reduce((a, b) => a + b, 0) / values.length;
+            const trend = (values[values.length - 1] - values[0]) / values.length;
+            
+            const forecastValues = [...values, 
+                values[values.length - 1] + trend,
+                values[values.length - 1] + trend * 2,
+                values[values.length - 1] + trend * 3
+            ];
+            
+            charts.forecast = new Chart(document.getElementById('forecastChart'), {
+                type: 'line',
+                data: {
+                    labels: forecastLabels,
+                    datasets: [{
+                        label: mainCol.replace(/_/g, ' '),
+                        data: forecastValues,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        pointRadius: 5,
+                        pointBackgroundColor: forecastValues.map((_, i) => 
+                            i < values.length ? '#3b82f6' : '#22c55e'
+                        )
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { labels: { color: '#e2e8f0' } } },
+                    scales: {
+                        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+                    }
+                }
+            });
+        }
+        
+        // Render Alerts
+        function renderAlerts() {
+            const numericCols = columns.filter(col => 
+                currentProject.rows.some(row => typeof row[col] === 'number')
+            );
+            
+            const alerts = [];
+            
+            numericCols.forEach(col => {
+                const values = currentProject.rows.map(r => parseFloat(r[col]) || 0);
+                const avg = values.reduce((a, b) => a + b, 0) / values.length;
+                const max = Math.max(...values);
+                
+                // Check for high values
+                if (max > avg * 2) {
+                    alerts.push({
+                        level: 'high',
+                        title: `ערך גבוה ב${col.replace(/_/g, ' ')}`,
+                        message: `נמצא ערך של ${formatNum(max)} שהוא פי 2 מהממוצע`
+                    });
+                }
+                
+                // Check for zeros
+                const zeros = values.filter(v => v === 0).length;
+                if (zeros > values.length / 2) {
+                    alerts.push({
+                        level: 'medium',
+                        title: `ערכים חסרים ב${col.replace(/_/g, ' ')}`,
+                        message: `${zeros} מתוך ${values.length} ערכים הם אפס`
+                    });
+                }
+            });
+            
+            if (alerts.length === 0) {
+                document.getElementById('alertsContent').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">✅</div>
+                        <p>לא נמצאו התראות</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            document.getElementById('alertsContent').innerHTML = alerts.map(a => `
+                <div class="alert-item ${a.level}">
+                    <div class="alert-title">${a.level === 'high' ? '🔴' : '🟡'} ${a.title}</div>
+                    <div class="alert-message">${a.message}</div>
+                </div>
+            `).join('');
+        }
+        
+        // Load New File
+        function loadNewFile() {
+            allData = [];
+            projects = [];
+            currentProject = null;
+            
+            document.getElementById('uploadView').style.display = 'block';
+            document.getElementById('projectsView').classList.remove('active');
+            document.getElementById('projectDetailView').classList.remove('active');
+            document.getElementById('headerActions').style.display = 'none';
+            document.getElementById('fileInfo').style.display = 'none';
+            document.getElementById('uploadSection').classList.remove('has-file');
+            document.getElementById('fileInput').value = '';
+        }
+        
+        // Export Data
+        function exportData() {
+            if (!currentProject) {
+                alert('נא לבחור פרויקט');
+                return;
+            }
+            
+            let csv = '\ufeff' + columns.join(',') + '\n';
+            currentProject.rows.forEach(row => {
+                csv += columns.map(col => row[col]).join(',') + '\n';
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${currentProject.id}_export.csv`;
+            link.click();
+        }
+        
+        // Format Number
+        function formatNum(n) {
+            if (typeof n !== 'number') return n;
+            return n.toLocaleString('he-IL');
+        }
+    </script>
+</body>
+</html>
